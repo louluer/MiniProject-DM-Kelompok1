@@ -10,10 +10,10 @@ st.write("Prediksi lokasi subseluler protein *Saccharomyces cerevisiae* (`CYT` v
 
 @st.cache_resource
 def load_artifacts():
-    knn = joblib.load("models/knn_pipeline.joblib")
-    rf = joblib.load("models/rf_model.joblib")
-    features = joblib.load("models/feature_columns.joblib")
-    inv_map = joblib.load("models/inv_label_map.joblib")
+    knn = joblib.load("knn_pipeline.joblib")
+    rf = joblib.load("rf_model.joblib")
+    features = joblib.load("feature_columns.joblib")
+    inv_map = joblib.load("inv_label_map.joblib")
     return knn, rf, features, inv_map
 
 knn_model, rf_model, feature_columns, inv_label_map = load_artifacts()
