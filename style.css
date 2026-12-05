@@ -29,26 +29,63 @@ div[data-testid='stVerticalBlockBorderWrapper'] {
   box-shadow: 0 6px 18px rgba(59, 35, 20, 0.05);
 }
 
-.hero-card {
-  background: #FFFDF9;
-  border: 2px solid #EAD8C0;
-  border-left: 7px solid #C84B31;
+/* Split / Framed Editorial Hero Header */
+.hero-banner {
+  background: #98A869;
+  border: 2.5px solid #3B2314;
   border-radius: 22px;
   padding: 1.5rem 1.75rem;
   margin-bottom: 1.25rem;
-  box-shadow: 0 8px 22px rgba(59, 35, 20, 0.06);
+  box-shadow: 0 8px 22px rgba(59, 35, 20, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.hero-left {
+  flex: 1.35 1 340px;
+}
+
+.hero-right {
+  flex: 0.65 1 220px;
+  background: #FFFDF9;
+  border: 2px solid #3B2314;
+  border-radius: 18px;
+  padding: 1rem 1.15rem;
+  color: #3B2314;
+}
+
+.hero-right-title {
+  font-family: 'Fredoka', sans-serif !important;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #C84B31;
+  margin-bottom: 0.4rem;
+}
+
+.hero-right-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #3B2314;
+  line-height: 1.55;
 }
 
 .hero-title {
-  font-size: 1.9rem;
+  font-size: 2.05rem;
   font-weight: 700;
-  margin: 0 0 0.35rem 0;
+  color: #FFFDF9 !important;
+  margin: 0 0 0.45rem 0;
+  line-height: 1.15;
 }
 
 .hero-sub {
   font-size: 0.98rem;
   font-weight: 600;
-  color: #6E4E37;
+  color: #FFF8E7;
   margin: 0;
   line-height: 1.55;
 }
@@ -57,26 +94,26 @@ div[data-testid='stVerticalBlockBorderWrapper'] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.7rem;
 }
 
 .pill-butter {
   background: #FCE38A;
   color: #3B2314;
-  border: 1.5px solid #E5BE4B;
-  padding: 0.25rem 0.75rem;
+  border: 1.5px solid #3B2314;
+  padding: 0.24rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .pill-blush {
   background: #FAD4DC;
   color: #3B2314;
-  border: 1.5px solid #EEAAB8;
-  padding: 0.25rem 0.75rem;
+  border: 1.5px solid #3B2314;
+  padding: 0.24rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
@@ -144,7 +181,7 @@ div[data-testid='stProgress'] > div > div > div > div {
 
 div.stButton > button[kind='primary'] {
   background: #C84B31 !important;
-  border: 2px solid #C84B31 !important;
+  border: 2px solid #3B2314 !important;
   color: #FFFDF9 !important;
   font-weight: 700 !important;
   border-radius: 14px !important;
@@ -152,7 +189,7 @@ div.stButton > button[kind='primary'] {
 
 div.stButton > button[kind='primary']:hover {
   background: #A63A23 !important;
-  border-color: #A63A23 !important;
+  border-color: #3B2314 !important;
   color: #FFFDF9 !important;
 }
 
