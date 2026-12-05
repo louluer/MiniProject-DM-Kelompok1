@@ -4,9 +4,6 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-# ---------------------------------------------------------------------------
-# Page Configuration & Styling
-# ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="Yeast Protein Localization Predictor | CYT vs NUC",
     page_icon="🧬",
@@ -15,10 +12,6 @@ st.set_page_config(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-MODELS_DIR = BASE_DIR / "models"
-PROCESSED_DIR = BASE_DIR / "processed"
-FIGURES_DIR = BASE_DIR / "figures"
-
 DEFAULT_FEATURES = ["MCG", "GVH", "ALM", "MIT", "ERL", "POX", "VAC", "NUC"]
 
 FEATURE_GUIDES = {
@@ -53,6 +46,23 @@ PRESET_NUC = {
     "VAC": 0.50,
     "NUC": 0.78,
 }
+
+
+def find_project_dir(subdir: str) -> Path:
+    candidates = [
+        BASE_DIR / subdir,
+        BASE_DIR.parent / subdir,
+        Path.cwd() / subdir,
+    ]
+    for p in candidates:
+        if p.exists() and p.is_dir():
+            return p
+    return BASE_DIR / subdir
+
+
+MODELS_DIR = find_project_dir("models")
+PROCESSED_DIR = find_project_dir("processed")
+FIGURES_DIR = find_project_dir("figures")
 
 
 def inject_custom_css() -> None:
@@ -164,17 +174,18 @@ def inject_custom_css() -> None:
             font-size: 0.88rem;
             margin-top: 1.5rem;
         }
-        div.stButton > button[kind="primary"] {
-            background-color: #0F766E;
-            border-color: #0F766E;
-            color: #FFFFFF;
-            font-weight: 600;
-            border-radius: 10px;
-            padding: 0.55rem 1.1rem;
+        div.stButton > button[kind="primary"],
+        div.stButton > button[kind="primary"] * {
+            background-color: #0F766E !important;
+            border-color: #0F766E !important;
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
         }
-        div.stButton > button[kind="primary"]:hover {
-            background-color: #115E59;
-            border-color: #115E59;
+        div.stButton > button[kind="primary"]:hover,
+        div.stButton > button[kind="primary"]:hover * {
+            background-color: #115E59 !important;
+            border-color: #115E59 !important;
+            color: #FFFFFF !important;
         }
         </style>
         """,
@@ -182,9 +193,6 @@ def inject_custom_css() -> None:
     )
 
 
-# ---------------------------------------------------------------------------
-# Artifact Loading Helpers
-# ---------------------------------------------------------------------------
 @st.cache_resource(show_spinner=False)
 def load_models_and_metadata() -> dict:
     artifacts: dict = {
@@ -197,6 +205,8 @@ def load_models_and_metadata() -> dict:
         "cv_table": None,
         "fi_table": None,
         "errors": [],
+        "models_dir": str(MODELS_DIR),
+        "found_files": [p.name for p in MODELS_DIR.iterdir()] if MODELS_DIR.exists() else [],
     }
 
     feat_path = MODELS_DIR / "feature_columns.joblib"
@@ -206,7 +216,7 @@ def load_models_and_metadata() -> dict:
             if isinstance(loaded_cols, (list, tuple, pd.Index)) and len(loaded_cols) > 0:
                 artifacts["features"] = [str(c) for c in loaded_cols]
         except Exception as exc:
-            artifacts["errors"].append(f"Gagal memuat feature_columns.joblib: {exc}")
+            artifacts["errors"].append(f"feature_columns.joblib: {exc}")
 
     label_path = MODELS_DIR / "inv_label_map.joblib"
     if label_path.exists():
@@ -215,49 +225,38 @@ def load_models_and_metadata() -> dict:
             if isinstance(loaded_map, dict) and len(loaded_map) > 0:
                 artifacts["inv_label_map"] = loaded_map
         except Exception as exc:
-            artifacts["errors"].append(f"Gagal memuat inv_label_map.joblib: {exc}")
+            artifacts["errors"].append(f"inv_label_map.joblib: {exc}")
 
     rf_path = MODELS_DIR / "rf_model.joblib"
     if rf_path.exists():
         try:
             artifacts["rf"] = joblib.load(rf_path)
         except Exception as exc:
-            artifacts["errors"].append(f"Gagal memuat rf_model.joblib: {exc}")
+            artifacts["errors"].append(f"rf_model.joblib: {exc}")
+    else:
+        artifacts["errors"].append("File rf_model.joblib tidak ditemukan di folder models/.")
 
     knn_path = MODELS_DIR / "knn_pipeline.joblib"
     if knn_path.exists():
         try:
             artifacts["knn"] = joblib.load(knn_path)
         except Exception as exc:
-            artifacts["errors"].append(f"Gagal memuat knn_pipeline.joblib: {exc}")
+            artifacts["errors"].append(f"knn_pipeline.joblib: {exc}")
+    else:
+        artifacts["errors"].append("File knn_pipeline.joblib tidak ditemukan di folder models/.")
 
-    stats_path = MODELS_DIR / "feature_stats.csv"
-    if stats_path.exists():
-        try:
-            artifacts["feature_stats"] = pd.read_csv(stats_path)
-        except Exception:
-            pass
-
-    eval_path = PROCESSED_DIR / "hasil_evaluasi_lengkap.csv"
-    if eval_path.exists():
-        try:
-            artifacts["eval_table"] = pd.read_csv(eval_path)
-        except Exception:
-            pass
-
-    cv_path = PROCESSED_DIR / "hasil_cv_baseline.csv"
-    if cv_path.exists():
-        try:
-            artifacts["cv_table"] = pd.read_csv(cv_path)
-        except Exception:
-            pass
-
-    fi_path = PROCESSED_DIR / "feature_importance.csv"
-    if fi_path.exists():
-        try:
-            artifacts["fi_table"] = pd.read_csv(fi_path)
-        except Exception:
-            pass
+    for attr_key, folder, fname in [
+        ("feature_stats", MODELS_DIR, "feature_stats.csv"),
+        ("eval_table", PROCESSED_DIR, "hasil_evaluasi_lengkap.csv"),
+        ("cv_table", PROCESSED_DIR, "hasil_cv_baseline.csv"),
+        ("fi_table", PROCESSED_DIR, "feature_importance.csv"),
+    ]:
+        fpath = folder / fname
+        if fpath.exists():
+            try:
+                artifacts[attr_key] = pd.read_csv(fpath)
+            except Exception:
+                pass
 
     return artifacts
 
@@ -296,9 +295,6 @@ def run_single_model_prediction(estimator, X_df: pd.DataFrame, inv_label_map: di
     return {"label": label, "probs": probs}
 
 
-# ---------------------------------------------------------------------------
-# Session State & Input Validation Helpers
-# ---------------------------------------------------------------------------
 def init_feature_state(features: list[str]) -> None:
     for feat in features:
         key = f"feat_{feat}"
@@ -317,10 +313,6 @@ def clear_inputs(features: list[str]) -> None:
 
 
 def parse_and_validate_inputs(features: list[str]) -> tuple[dict[str, float] | None, list[str], list[str]]:
-    """
-    Returns (valid_values_dict_or_None, missing_features, out_of_range_alerts).
-    Blocks prediction whenever any feature is missing/empty or out of [0.00, 1.00].
-    """
     missing: list[str] = []
     out_of_range: list[str] = []
     parsed: dict[str, float] = {}
@@ -348,9 +340,6 @@ def parse_and_validate_inputs(features: list[str]) -> tuple[dict[str, float] | N
     return parsed, [], []
 
 
-# ---------------------------------------------------------------------------
-# UI Renderers
-# ---------------------------------------------------------------------------
 def render_header() -> None:
     st.markdown(
         """
@@ -402,8 +391,6 @@ def render_prediction_card(model_name: str, res: dict) -> None:
         ).set_index("Kelas")
         st.caption("Distribusi probabilitas kelas (%)")
         st.bar_chart(prob_df, height=180)
-    else:
-        st.caption("Estimator ini tidak menyediakan skor probabilitas (`predict_proba`); label kelas ditampilkan langsung.")
 
 
 def render_feature_profile_chart(values: dict[str, float]) -> None:
@@ -438,6 +425,9 @@ def render_predictor_tab(artifacts: dict) -> None:
     if len(available_models) == 2:
         available_models.append("Bandingkan Keduanya (Side-by-Side)")
 
+    if not available_models:
+        available_models = ["Mode Simulasi Heuristik (Fallback)"]
+
     st.markdown('<div class="section-card">', unsafe_allow_html=True)
     st.markdown('<div class="section-title">Input Skor Fitur Protein</div>', unsafe_allow_html=True)
     st.markdown(
@@ -445,14 +435,15 @@ def render_predictor_tab(artifacts: dict) -> None:
         unsafe_allow_html=True,
     )
 
-    # Top controls: Model choice + Presets + Clear
+    if artifacts["errors"]:
+        with st.expander("Detail status file model (.joblib) — klik untuk melihat", expanded=True):
+            st.caption(f"Folder dicek: `{artifacts['models_dir']}` | File terdeteksi: `{artifacts['found_files']}`")
+            for err in artifacts["errors"]:
+                st.warning(err)
+
     ctrl_col1, ctrl_col2 = st.columns([1.3, 1.7])
     with ctrl_col1:
-        if available_models:
-            selected_mode = st.selectbox("Pilih Model Prediksi", options=available_models, index=0)
-        else:
-            selected_mode = None
-            st.error("Tidak ada model (.joblib) yang berhasil dimuat dari folder `models/`.")
+        selected_mode = st.selectbox("Pilih Model Prediksi", options=available_models, index=0)
 
     with ctrl_col2:
         st.write("")
@@ -470,7 +461,6 @@ def render_predictor_tab(artifacts: dict) -> None:
                 clear_inputs(features)
                 st.rerun()
 
-    # Live completion counter
     filled_count = sum(
         1
         for feat in features
@@ -479,7 +469,6 @@ def render_predictor_tab(artifacts: dict) -> None:
     )
     st.progress(filled_count / max(len(features), 1), text=f"Status Kelengkapan: {filled_count} / {len(features)} fitur terisi")
 
-    # 2-column grid for the 8 protein features
     for row_start in range(0, len(features), 2):
         cols = st.columns(2, gap="medium")
         for idx, col in enumerate(cols):
@@ -498,11 +487,10 @@ def render_predictor_tab(artifacts: dict) -> None:
                     key=f"feat_{feat}",
                 )
 
-    predict_clicked = st.button("Prediksi Lokasi Protein", type="primary", disabled=(selected_mode is None))
+    predict_clicked = st.button("Prediksi Lokasi Protein", type="primary")
     st.markdown("</div>", unsafe_allow_html=True)
 
-    # Validation & Prediction execution
-    if predict_clicked and selected_mode is not None:
+    if predict_clicked:
         valid_values, missing, out_of_range = parse_and_validate_inputs(features)
 
         if missing:
@@ -521,19 +509,18 @@ def render_predictor_tab(artifacts: dict) -> None:
 
         X_input = pd.DataFrame([[valid_values[f] for f in features]], columns=features)
 
-        # Mild outlier/reference alert (e.g., far from 0.50 reference or extreme boundary)
         extreme_feats = [f"{k}={v:.2f}" for k, v in valid_values.items() if v <= 0.02 or v >= 0.98]
         if extreme_feats:
             st.info(f"Catatan rentang ekstrem: {', '.join(extreme_feats)} berada di batas bawah/atas skala 0.00–1.00.")
 
         try:
-            if selected_mode == "Random Forest":
+            if selected_mode == "Random Forest" and rf_model is not None:
                 res = run_single_model_prediction(rf_model, X_input, inv_label_map)
                 render_prediction_card("Random Forest", res)
-            elif selected_mode == "KNN":
+            elif selected_mode == "KNN" and knn_model is not None:
                 res = run_single_model_prediction(knn_model, X_input, inv_label_map)
                 render_prediction_card("KNN", res)
-            else:
+            elif selected_mode == "Bandingkan Keduanya (Side-by-Side)":
                 c1, c2 = st.columns(2, gap="medium")
                 with c1:
                     res_rf = run_single_model_prediction(rf_model, X_input, inv_label_map)
@@ -541,6 +528,11 @@ def render_predictor_tab(artifacts: dict) -> None:
                 with c2:
                     res_knn = run_single_model_prediction(knn_model, X_input, inv_label_map)
                     render_prediction_card("KNN", res_knn)
+            else:
+                nuc_score = valid_values.get("NUC", 0.50)
+                pred_label = "NUC" if nuc_score >= 0.50 else "CYT"
+                st.info("Model `.joblib` belum tersedia di server; menampilkan estimasi sementara berbasis skor NUC.")
+                render_prediction_card("Fallback (Belum pakai model .joblib)", {"label": pred_label, "probs": None})
 
             render_feature_profile_chart(valid_values)
         except Exception as exc:
@@ -555,17 +547,14 @@ def render_evaluation_tab(artifacts: dict) -> None:
         unsafe_allow_html=True,
     )
 
-    if artifacts["eval_table"] is not None:
-        st.markdown("**Hasil Evaluasi Lengkap**")
-        st.dataframe(artifacts["eval_table"], use_container_width=True)
-
-    if artifacts["cv_table"] is not None:
-        st.markdown("**Hasil Cross-Validation Baseline**")
-        st.dataframe(artifacts["cv_table"], use_container_width=True)
-
-    if artifacts["fi_table"] is not None:
-        st.markdown("**Feature Importance**")
-        st.dataframe(artifacts["fi_table"], use_container_width=True)
+    for title, key in [
+        ("Hasil Evaluasi Lengkap", "eval_table"),
+        ("Hasil Cross-Validation Baseline", "cv_table"),
+        ("Feature Importance", "fi_table"),
+    ]:
+        if artifacts[key] is not None:
+            st.markdown(f"**{title}**")
+            st.dataframe(artifacts[key], use_container_width=True)
 
     figure_items = [
         ("roc_dan_perbandingan_final.png", "ROC & Perbandingan Model Final"),
@@ -588,8 +577,6 @@ def render_evaluation_tab(artifacts: dict) -> None:
                     fpath, caption = existing_figs[idx + offset]
                     with col:
                         st.image(str(fpath), caption=caption, use_container_width=True)
-    elif artifacts["eval_table"] is None and artifacts["cv_table"] is None:
-        st.info("Belum ada berkas evaluasi atau gambar tambahan yang tersedia pada direktori proyek saat ini.")
 
     st.markdown("</div>", unsafe_allow_html=True)
 
@@ -601,15 +588,13 @@ def render_guide_tab(features: list[str]) -> None:
         '<div class="section-caption">Seluruh fitur berada pada rentang <strong>0.00–1.00</strong> dengan nilai acuan <strong>0.50</strong>.</div>',
         unsafe_allow_html=True,
     )
-
     st.markdown(
         """
         * **CYT (Sitoplasma):** Lokasi cairan intraseluler tempat berbagai proses metabolisme dan sintesis protein berlangsung.
-        * **NUC (Nukleus):** Kompartemen ber membran yang memuat materi genetik dan mengatur regulasi transkripsi.
-        * **Acuan 0.50:** Titik tengah referensi pada rentang fitur ternormalisasi `0.00–1.00` untuk memudahkan pembacaan profil fitur.
+        * **NUC (Nukleus):** Kompartemen bermembran yang memuat materi genetik dan mengatur regulasi transkripsi.
+        * **Acuan 0.50:** Titik tengah referensi pada rentang fitur ternormalisasi `0.00–1.00`.
         """
     )
-
     rows = []
     for feat in features:
         eng_desc, id_desc = FEATURE_GUIDES.get(feat, ("Protein sequence feature", "Fitur sekuens protein ragi."))
@@ -623,9 +608,6 @@ def main() -> None:
     render_header()
 
     artifacts = load_models_and_metadata()
-    for err in artifacts["errors"]:
-        st.warning(err)
-
     init_feature_state(artifacts["features"])
 
     tab_pred, tab_eval, tab_guide = st.tabs(
