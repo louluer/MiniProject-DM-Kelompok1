@@ -19,7 +19,7 @@ Anggota Kelompok & Pembagian Peran
 
 ## Sumber Data
 * **Dataset:** UCI Machine Learning Repository — *Yeast* (`id=110`)
-* **Tautan:** https://archive.ics.uci.edu/dataset/110/yeast
+* **Link:** https://archive.ics.uci.edu/dataset/110/yeast
 * **Cakupan Proyek:** Subset klasifikasi biner untuk dua lokasi subseluler utama, yaitu `CYT` (Cytosol) dan `NUC` (Nucleus), dengan 8 fitur numerik hasil ekstraksi sekuens protein (`mcg`, `gvh`, `alm`, `mit`, `erl`, `pox`, `vac`, `nuc`).
 
 ---
