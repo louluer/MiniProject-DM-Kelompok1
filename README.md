@@ -16,6 +16,10 @@ Anggota Kelompok & Pembagian Peran
   5. `<Dyah Ratna Ardliyani Ayu Ning Tyas>` (`<255091200111006>`) — `<Penyusun Laporan & Dokumentasi>`
 
 ---
+Link Repository and Link Appsnya
+* **Repositori GitHub:** https://github.com/louluer/MiniProject-DM-Kelompok1
+* **Aplikasi Web Streamlit:** https://miniproject-dm-kelompok1-wl2a8yzfzwnkuvwpkychqu.streamlit.app
+---
 
 ## Sumber Data
 * **Dataset:** UCI Machine Learning Repository — *Yeast* (`id=110`)
