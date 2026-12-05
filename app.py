@@ -6,7 +6,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Yeast Protein Localization Predictor | CYT vs NUC",
-    page_icon="ദ്ദി ˉ͈̀꒳ˉ͈́ )✧",
+    page_icon="🧬",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -146,7 +146,7 @@ loaded, missing_files = load_artifacts()
 if missing_files:
     root_files = sorted([p.name for p in BASE_DIR.iterdir() if p.is_file()])
     st.error(f"File model belum ditemukan: **{', '.join(missing_files)}**. File terdeteksi: `{root_files}`.")
-    st.caption("Catatan: Aplikasi ini ditujukan untuk demonstrasi pembelajaran data mining, bukan pengganti validasi eksperimental laboratorium.")
+    st.caption("Catatan: Aplikasi ini hanya untuk demonstrasi project akhir data mining, bukan pengganti validasi eksperimental laboratorium. 😸🫶")
     st.stop()
 
 knn_model, rf_model, feature_columns, inv_label_map = loaded
