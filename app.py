@@ -134,19 +134,30 @@ def render_model_result(model_name: str, result: dict) -> None:
 apply_cute_warm_theme()
 
 html_box(
-    "<div class='hero-card'>"
+    "<div class='hero-banner'>"
+    "<div class='hero-left'>"
     "<div class='badge-row'><span class='pill-butter'>Saccharomyces cerevisiae</span>"
     "<span class='pill-blush'>CYT vs NUC</span><span class='pill-butter'>KNN &amp; Random Forest</span></div>"
-    "<div class='hero-title'>🧬 Yeast Protein Localization Predictor</div>"
+    "<div class='hero-title'>Yeast Protein Localization Predictor</div>"
     "<p class='hero-sub'>Prediksi lokasi subseluler protein <em>Saccharomyces cerevisiae</em> (<code>CYT</code> vs <code>NUC</code>) "
-    "menggunakan <strong>KNN</strong> dan <strong>Random Forest</strong> berdasarkan 8 skor fitur sekuens protein.</p></div>"
+    "menggunakan <strong>KNN</strong> dan <strong>Random Forest</strong> berdasarkan 8 skor fitur sekuens protein.</p>"
+    "</div>"
+    "<div class='hero-right'>"
+    "<div class='hero-right-title'>Ringkasan Fitur</div>"
+    "<ul class='hero-right-list'>"
+    "<li>8 fitur sekuens protein</li>"
+    "<li>Rentang nilai: 0.00–1.00</li>"
+    "<li>Garis acuan: 0.50</li>"
+    "</ul>"
+    "</div>"
+    "</div>"
 )
 
 loaded, missing_files = load_artifacts()
 if missing_files:
     root_files = sorted([p.name for p in BASE_DIR.iterdir() if p.is_file()])
     st.error(f"File model belum ditemukan: **{', '.join(missing_files)}**. File terdeteksi: `{root_files}`.")
-    st.caption("Catatan: Aplikasi ini hanya untuk demonstrasi project akhir data mining, bukan pengganti validasi eksperimental laboratorium. 😸🫶")
+    st.caption("Catatan: Aplikasi ini ditujukan untuk demonstrasi pembelajaran data mining, bukan pengganti validasi eksperimental laboratorium.")
     st.stop()
 
 knn_model, rf_model, feature_columns, inv_label_map = loaded
