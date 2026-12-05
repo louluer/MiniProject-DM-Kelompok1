@@ -7,12 +7,13 @@ Proyek ini disusun untuk memenuhi tugas **Mini Project Mata Kuliah Data Mining**
 ---
 
 Anggota Kelompok & Pembagian Peran
-* **Kelompok:** `<Nomor Kelompok>`
+* **Kelompok:** `<1>`
 * **Anggota:**
-  1. `<Nama Anggota 1>` (`<NIM>`) — `<Peran, mis. Analisis Data & Praproses>`
-  2. `<Nama Anggota 2>` (`<NIM>`) — `<Peran, mis. Pemodelan & Evaluasi>`
-  3. `<Nama Anggota 3>` (`<NIM>`) — `<Peran, mis. Pengembang Aplikasi Streamlit>`
-  4. `<Nama Anggota 4>` (`<NIM>`) — `<Peran, mis. Penyusun Laporan & Dokumentasi>`
+  1. `<Rafeyfa Rabbani Lubna Azizah>` (`<255091200111020>`) — `<Analisis Data & Praproses>`
+  2. `<Evelyna Rindra Marshaniswa>` (`<255091200111032>`) — `<Praproses & Pemodelan>`
+  3. `<Amanda Putri Susilo>` (`<255091200111028>`) — `<Evaluasi Data>`
+  4. `<Louisa Lunaioan E.>` (`<255091200111030>`) — `<Pengembang Aplikasi Streamlit>`
+  5. `<Dyah Ratna Ardliyani Ayu Ning Tyas>` (`<255091200111006>`) — `<Penyusun Laporan & Dokumentasi>`
 
 ---
 
