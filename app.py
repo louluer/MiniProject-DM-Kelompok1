@@ -6,7 +6,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Yeast Protein Localization Predictor | CYT vs NUC",
-    page_icon="🧬",
+    page_icon="ദ്ദി ˉ͈̀꒳ˉ͈́ )✧",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
