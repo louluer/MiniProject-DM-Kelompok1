@@ -73,7 +73,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-MODELS_DIR = Path("models")
+BASE_DIR = Path(__file__).resolve().parent
 REQUIRED_FILES = [
     "knn_pipeline.joblib",
     "rf_model.joblib",
@@ -82,31 +82,55 @@ REQUIRED_FILES = [
 ]
 
 
+def resolve_file(filename: str, subdirs: list[str] | None = None) -> Path | None:
+    subdirs = subdirs or ["", "models", "processed", "figures"]
+    for sub in subdirs:
+        candidate = (BASE_DIR / sub / filename) if sub else (BASE_DIR / filename)
+        if candidate.exists() and candidate.is_file():
+            return candidate
+    return None
+
+
 @st.cache_resource
 def load_artifacts():
-    knn = joblib.load(MODELS_DIR / "knn_pipeline.joblib")
-    rf = joblib.load(MODELS_DIR / "rf_model.joblib")
-    features = joblib.load(MODELS_DIR / "feature_columns.joblib")
-    inv_map = joblib.load(MODELS_DIR / "inv_label_map.joblib")
-    return knn, rf, features, inv_map
+    knn_path = resolve_file("knn_pipeline.joblib", ["models", ""])
+    rf_path = resolve_file("rf_model.joblib", ["models", ""])
+    feat_path = resolve_file("feature_columns.joblib", ["models", ""])
+    map_path = resolve_file("inv_label_map.joblib", ["models", ""])
+
+    missing = [
+        name
+        for name, p in [
+            ("knn_pipeline.joblib", knn_path),
+            ("rf_model.joblib", rf_path),
+            ("feature_columns.joblib", feat_path),
+            ("inv_label_map.joblib", map_path),
+        ]
+        if p is None
+    ]
+    if missing:
+        return None, missing
+
+    knn = joblib.load(knn_path)
+    rf = joblib.load(rf_path)
+    features = joblib.load(feat_path)
+    inv_map = joblib.load(map_path)
+    return (knn, rf, features, inv_map), []
 
 
-missing_files = [f for f in REQUIRED_FILES if not (MODELS_DIR / f).exists()]
+loaded, missing_files = load_artifacts()
+
 if missing_files:
-    existing = [p.name for p in MODELS_DIR.iterdir()] if MODELS_DIR.exists() else []
+    root_files = sorted([p.name for p in BASE_DIR.iterdir() if p.is_file()])
     st.error(
-        f"File model belum lengkap di folder `models/`: **{', '.join(missing_files)}**. "
-        f"File yang terdeteksi saat ini: `{existing}`."
-    )
-    st.info(
-        "Upload keempat file `.joblib` tersebut ke folder `models/` di repository GitHub "
-        "`louluer/MiniProject-DM-Kelompok1`, lalu tunggu Streamlit redeploy."
+        f"File model belum ditemukan: **{', '.join(missing_files)}**. "
+        f"File di root repo saat ini: `{root_files}`."
     )
     st.caption("Catatan: Aplikasi ini ditujukan untuk demonstrasi pembelajaran data mining, bukan pengganti validasi eksperimental laboratorium.")
     st.stop()
 
 try:
-    knn_model, rf_model, feature_columns, inv_label_map = load_artifacts()
+    knn_model, rf_model, feature_columns, inv_label_map = loaded
 except Exception as exc:
     st.error(f"Gagal memuat artefak model: {exc}")
     st.stop()
